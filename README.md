@@ -139,17 +139,69 @@ and [`examples/langchain_firewall.py`](examples/langchain_firewall.py) (LangChai
 
 Async is symmetric — `await AsyncQuesenClient(...).validate_tsc(ctx)`.
 
-## Offline verdict replay — recompute without trusting us (v0.6.0)
+## Verifying a receipt (v0.9.0)
 
-Serious integrators asked for one thing before adopting: the ability to **recompute the
-verdict themselves**, offline, rather than trust a hosted closed ruleset (an in-process
-gate has no place to bind a network receipt; a CI-time call to our service adds the exact
-dependency they are trying to remove). v0.6.0 ships exactly that.
+A receipt is checked along five separate dimensions. They are reported separately because
+none implies another:
+
+| Field | Question it answers | Needs |
+| --- | --- | --- |
+| `structural_valid` | Does the receipt carry a decision and an input hash at all? | nothing |
+| `signature_authentic` | Did the holder of a key **you** trust produce these bytes? | a public key or key set |
+| `input_integrity` | Is `input_snapshot_hash` the hash of the request you hold? | the original request |
+| `decision_reproducible` | Does the public reference evaluator reach the same decision, reasons, scores and trust assessment? | the original request |
+| `policy_provenance` | Is the ruleset named in the receipt covered by a verified signature (`signed`), merely stated (`unsigned_claim`), or missing (`absent`)? | — |
+
+`authenticated` is `True` only when a signature actually verified. An unsigned receipt, or
+a signed receipt checked without a key, is **not** cryptographically authenticated, and
+`require()` refuses it.
 
 ```python
-from quesen_sdk import replay, verify_receipt, QuesenFirewall
+from quesen_sdk import fetch_key_set, verify_receipt
 
-# Recompute the decision locally — ZERO network, standard library only.
+keys = fetch_key_set("https://api.senueren.co.za")      # /.well-known/quesen-keys.json, https only
+
+v = verify_receipt(
+    receipt,                         # TscDecision or the raw response dict
+    keys=keys,
+    expected_key_id="tsc-ed25519-prod-1",   # pin the key id you expect
+    require_signature=True,          # a stripped signature is a failure, not "unsigned"
+    require_version=2,               # refuse a receipt reduced to the narrower v1 signature
+    recompute_request=request,       # optional: adds input_integrity + decision_reproducible
+)
+v.require()                          # raises unless everything checked passed AND a signature verified
+```
+
+Fetching keys from the host that issued the receipt only shows that the receipt and the
+key agree. Pin `expected_key_id` (or compare `public_key_hex` with a value you obtained
+another way) if you need to detect a substituted key.
+
+Two receipt formats are verified:
+
+- **v2** (`envelope`): the signature covers every security-relevant field plus `request_id`
+  and `issued_at`. After the signature verifies, each top-level field is compared with the
+  signed payload, so editing a visible field while leaving the envelope intact is detected.
+- **v1** (`signature`): covers `decision`, `input_snapshot_hash`, `commit_sha`, `reasons`
+  only. Kept for receipts issued before v2. Its preimage depends on the key order inside
+  each `reasons` entry as received; verify the receipt as parsed, do not re-sort it first.
+
+Signature checks use `cryptography` when installed (`pip install quesen-sdk[verify]`) and a
+standard-library Ed25519 verifier otherwise; both paths run the same vectors in the tests.
+
+From the command line (exit 0 only if a signature verified; 1 otherwise; 2 on usage errors):
+
+```bash
+quesen verify receipt.json --keys-url https://api.senueren.co.za --key-id tsc-ed25519-prod-1 \
+    --require-version 2 --request request.json
+quesen verify receipt.json --allow-unsigned   # exits 0 but still prints "authenticated": false
+quesen conformance                            # runs the shared decision kit and receipt vectors offline
+```
+
+### Offline replay
+
+```python
+from quesen_sdk import replay
+
 local = replay({
     "tsc_version": "2.0",
     "subject": {"kind": "agent"},
@@ -159,24 +211,24 @@ local = replay({
 })
 print(local["decision"], local["reason_codes"], local["input_snapshot_hash"])
 # BLOCK ['EGRESS_SECRET_UNTRUSTED'] <sha256>
-
-# Or prove a live receipt is independently reproducible:
-fw = QuesenFirewall.sandbox("https://<engine>")
-ctx = fw.build_context(action="send_data", target="https://x", data_class="secret")
-decision = fw.check(action="send_data", target="https://x", data_class="secret")
-v = verify_receipt(decision, recompute_request=ctx)
-v.recomputed   # True  -> decision + reasons + input_snapshot_hash reproduced offline
-v.require()    # fail-closed: raises on any mismatch
 ```
 
-The recompute runs a vendored copy of the **public reference evaluator** (kept byte-for-byte
-in lockstep with the engine by a parity test in the engine repo + the public conformance
-kit). The hosted engine becomes an *optimisation*, not a *trust dependency*, for the
-egress/authority subset.
+`quesen_sdk/reference.py` is generated from the public reference evaluator
+(`Shxnque/quesen : evaluation/tsc_v2_poc.py`). Agreement with the engine is established by
+the conformance kit shipped in `quesen_sdk/data/`: 84 cases, 42 of them requests sent to the
+hosted engine (1.11.0) with the results it returned, the rest attestation, destination-trust
+and canonicalization cases computed by the engine. `quesen conformance` re-runs all of them.
 
-> Honest boundary: this reproduces the **contract-level** decision/reasons/hash for the
-> egress/authority subset — not the production risk weighting/thresholds. A mismatch means
-> the receipt is not reproducible from the public reference, and `verify_receipt` reports it.
+Limits:
+
+- The request cannot grant itself authority. `attestation.verified: true`,
+  `provenance.source: trusted_metadata` and `destination_trust: trusted` are caller claims
+  and change nothing. Only an attestation token signed by an attester the operator
+  registered is accepted.
+- A request that carries such a token is reproducible only with the same attester registry
+  and evaluation time (`replay(ctx, registry=..., now_ts=...)`). With no registry, nothing
+  verifies, which is also the hosted engine's published default.
+- Reproducing a decision does not show who issued a receipt. That is the signature check.
 
 ## Receipt provenance (v1.10, tracked in SDK v0.2.0)
 

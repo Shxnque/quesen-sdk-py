@@ -19,7 +19,11 @@ import time
 from typing import Callable
 
 import pytest
-import uvicorn
+
+try:  # uvicorn is only needed by the engine-backed integration tests
+    import uvicorn
+except ImportError:  # standalone SDK checkout: those tests skip, unit tests still run
+    uvicorn = None
 
 # Make the parent Quesen package importable from within sdks/python/tests.
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
@@ -37,14 +41,15 @@ def _reload_app(env: dict | None = None):
             del os.environ[k]
     if env:
         os.environ.update(env)
+    if uvicorn is None:
+        pytest.skip("uvicorn not installed; engine-backed integration tests need it")
     try:
         from quesen import keys, telegram, reports  # noqa: F401
         from quesen import api as api_module
     except ImportError:
-        # The sovereign engine package `quesen` lives in the private monorepo
-        # (Quesen-sib), not in this split-out SDK repo. Engine-dependent
-        # integration tests skip cleanly here; unit tests (client wiring, tsc
-        # builders, receipt verification) still run standalone.
+        # The engine package `quesen` is not part of this split-out SDK repo.
+        # Engine-dependent integration tests skip cleanly here; unit tests
+        # (client wiring, tsc builders, receipt verification) still run standalone.
         pytest.skip("engine package 'quesen' not available in standalone SDK repo")
     importlib.reload(keys)
     importlib.reload(telegram)

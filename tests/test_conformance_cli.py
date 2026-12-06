@@ -31,10 +31,14 @@ def test_verify_receipt_file(tmp_path, capsys):
     receipt = {"decision": "PASS", "input_snapshot_hash": "a" * 64, "commit_sha": "x", "reasons": []}
     p = tmp_path / "r.json"
     p.write_text(json.dumps(receipt), encoding="utf-8")
+    # An unsigned receipt must NOT exit 0 by default.
     rc = main(["verify", str(p)])
-    out = capsys.readouterr().out
-    assert rc == 0
-    assert json.loads(out)["ok"] is True
+    out = json.loads(capsys.readouterr().out)
+    assert rc == 1 and out["ok"] is False and out["authenticated"] is False
+    # Explicit opt-out: exit 0, still reported as not authenticated.
+    rc = main(["verify", str(p), "--allow-unsigned"])
+    out = json.loads(capsys.readouterr().out)
+    assert rc == 0 and out["ok"] is True and out["authenticated"] is False
 
 
 def test_no_command_prints_help(capsys):

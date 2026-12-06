@@ -48,8 +48,9 @@ def test_verify_receipt_recompute_matches():
     ctx = TscContext.data_egress(data_classes=["secret"], to="https://x", destination_trust="unverified")
     v = verify_receipt(_receipt_from(ctx), recompute_request=ctx)
     assert v.ok is True
-    assert v.recomputed is True
-    v.require()  # must not raise
+    assert v.recomputed is True and v.input_integrity is True and v.decision_reproducible is True
+    assert v.authenticated is False          # reproducible does not mean authenticated
+    v.require(signature=False)
 
 
 def test_verify_receipt_recompute_detects_tampered_hash():

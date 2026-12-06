@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quesen-sdk"
-version = "0.8.0"
+version = "0.9.0"
 description = "Official Python SDK for Quesen — the deterministic AI decision engine for autonomous-agent risk evaluation."
 authors = [{ name = "Senueren Bureau" }]
 license = { text = "MIT" }
@@ -37,6 +37,7 @@ Documentation = "https://senueren.co.za/quesen"
 quesen = "quesen_sdk.conformance:main"
 
 [project.optional-dependencies]
+verify = ["cryptography>=42"]
 dev = [
   "pytest>=8.0.0",
   "pytest-asyncio>=0.23.0",
@@ -46,6 +47,9 @@ dev = [
 
 [tool.setuptools.packages.find]
 include = ["quesen_sdk*"]
+
+[tool.setuptools.package-data]
+quesen_sdk = ["data/*.json"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

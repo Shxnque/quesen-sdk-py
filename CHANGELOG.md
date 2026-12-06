@@ -4,6 +4,39 @@ All notable changes to `quesen-sdk` (Python) will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] — 2026-12-06 · Receipt authentication enforced; evaluator brought to engine 1.11.0
+
+### Security
+- **`ReceiptVerification.require()` now refuses a receipt that is not cryptographically
+  authenticated.** Before, an unsigned receipt passed `require()`, so removing the
+  signature from a receipt was enough to get it accepted. Pass `require(signature=False)`
+  to accept unauthenticated receipts knowingly. **Behaviour change.**
+- **`quesen verify` exits 1 unless a signature verified.** Before, an unsigned receipt
+  exited 0. `--allow-unsigned` restores exit 0 and the output still says
+  `"authenticated": false`.
+- **Receipt v2 (`envelope`) is verified**, including a field-by-field comparison of the
+  visible receipt with the signed payload. Before, the SDK ignored the envelope and checked
+  only the four v1 fields, so `risk_score`, `tags`, `trust_assessment`, `ruleset` and
+  `issued_at` could be altered without detection.
+- New options: `keys=` (published key set; unknown key id is a failure), `expected_key_id=`,
+  `require_signature=`, `require_version=`. New helpers `parse_key_set`, `fetch_key_set`.
+- A receipt signed by a retired key is accepted only if `issued_at` precedes `retired_at`.
+
+### Changed
+- **`reference.py` is generated from the public reference evaluator** and implements
+  ruleset 2026.12.1. The previous hand-maintained copy agreed with the hosted engine on 12
+  of 42 matrix cases: it still treated `attestation.verified: true` and
+  `provenance.source: trusted_metadata` as proof. `replay()` results therefore change for
+  any request that relied on a caller-declared attestation (PASS becomes REVIEW or BLOCK,
+  as on the engine).
+- `verify_receipt` reports `structural_valid`, `signature_authentic`, `input_integrity`,
+  `decision_reproducible`, `policy_provenance`, `receipt_version`, `key_id`, `key_status`.
+  The recompute now also compares `risk_score`, `confidence`, `tags`, `trust_assessment`
+  and the ruleset identity when the receipt carries them.
+- `quesen conformance` additionally runs the shared decision kit (84 cases) and the shared
+  receipt vectors (42 cases) bundled in `quesen_sdk/data/`.
+- Signature verification no longer needs `cryptography`; it is used when present.
+
 ## [0.8.0] — 2026-10-03 · Admissibility (constraint-bound authority · ADR-052)
 
 ### Added
@@ -36,7 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Directly answers the two prospect objections that had capped adoption
   (BEA criticism-ledger C-003 sequant / C-004 loopx): the hosted engine is now an
   *optimisation*, not a *trust dependency*, for this subset. An engine parity test
-  (Quesen-sib) + the public conformance kit bind the reference to the engine
+  (in the engine's own suite) + the public conformance kit bind the reference to the engine
   byte-for-byte, so drift is a red CI rather than a silent regression.
 
 ### Note
@@ -117,7 +150,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `QUESEN_TSC_V2_ENABLED` (route absent → fail-closed error).
 
 ### Cross-references
-- Engine ADR: `Shxnque/Quesen-sib/enshrine/…-adr-042-typed-security-context.md`
+- Engine ADR: ADR-042 (Typed Security Context); public spec at https://github.com/Shxnque/quesen/tree/main/docs/security-context
 - TSC schema: https://github.com/Shxnque/quesen/tree/main/docs/security-context
 
 ## [0.2.0] — 2026-07-31 · Receipt provenance (tracks engine v1.10.0)
@@ -141,7 +174,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   working unchanged. Against an older engine the fields default to `""`.
 
 ### Cross-references
-- Engine ADR: `Shxnque/Quesen-sib/enshrine/066-adr-041-receipt-provenance.md`
+- Engine ADR: ADR-041 (receipt provenance); public docs at https://github.com/Shxnque/quesen
 - Public API contract: https://github.com/Shxnque/quesen/blob/main/docs/api-reference.md#receipt-provenance-v110
 - Engine tag: [`v1.10.0-rc1`](https://github.com/Shxnque/quesen)
 

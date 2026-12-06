@@ -8,7 +8,13 @@ def test_unsigned_receipt_is_structurally_ok():
     assert v.ok is True
     assert v.signed is False
     assert v.signature_valid is None
-    v.require()  # must not raise
+    assert v.authenticated is False          # structurally fine is NOT authenticated
+    try:
+        v.require()
+        assert False, "require() must refuse a receipt that is not cryptographically authenticated"
+    except ValueError:
+        pass
+    v.require(signature=False)               # explicit opt-out is the only way through
 
 
 def test_receipt_without_snapshot_hash_is_not_pinnable():

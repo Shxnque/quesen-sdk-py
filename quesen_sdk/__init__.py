@@ -46,7 +46,14 @@ from .tsc import (
     TscBlocked,
 )
 from .firewall import QuesenFirewall
-from .receipt import ReceiptVerification, canonical_receipt_bytes, verify_receipt
+from .receipt import (
+    ReceiptVerification,
+    ReceiptVerificationError,
+    canonical_receipt_bytes,
+    fetch_key_set,
+    parse_key_set,
+    verify_receipt,
+)
 from .replay import replay
 from .execution import (
     BindingVerification,
@@ -63,7 +70,7 @@ from .admissibility import (
     grant_hash,
 )
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 __all__ = [
     "__version__",
@@ -82,7 +89,10 @@ __all__ = [
     "TscBlocked",
     "QuesenFirewall",
     "ReceiptVerification",
+    "ReceiptVerificationError",
     "verify_receipt",
+    "parse_key_set",
+    "fetch_key_set",
     "canonical_receipt_bytes",
     "replay",
     "canonical_action_bytes",
