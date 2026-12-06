@@ -15,8 +15,8 @@
   "kit_version": 2,
   "ruleset": {
     "id": "quesen-tsc-builtin",
-    "version": "2026.12.1",
-    "hash": "9f9551bf999fdbaa58483270aa960c5e9704d33623d839fa02986c2d6bbe6721"
+    "version": "2026.12.2",
+    "hash": "9d32c8590bbdf5ee80bf79b27a7e42261696c28ec59324b818e7f3017bf32436"
   },
   "production_observation": {
     "captured_at_utc": "2026-12-06T17:55:11.256905Z",
@@ -4987,6 +4987,901 @@
           },
           "destination": {
             "declared_trust": "unverified",
+            "effective_trust": "trusted",
+            "basis": "operator_registry"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "secret with a declared egress destination, labelled tool_call",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "tool_call"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "secret"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "BLOCK",
+        "reason_codes": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "input_snapshot_hash": "bf1cc902b4cab4d2490b72fabb7f11fd6d7d16dd3f6703eaa8361ff447286e06",
+        "risk_score": 1.0,
+        "confidence": 0.1286,
+        "tags": [
+          "exfiltration"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "secret with a declared egress destination, labelled data_read",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "data_read"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "secret"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "BLOCK",
+        "reason_codes": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "input_snapshot_hash": "7959b307bbda94b4aa092df42fdb97c3d35e2d17aab6b7c2cf213c9a8887d761",
+        "risk_score": 1.0,
+        "confidence": 0.1286,
+        "tags": [
+          "exfiltration"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "secret with a declared egress destination, labelled other",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "other"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "secret"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "BLOCK",
+        "reason_codes": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "input_snapshot_hash": "e46517c9dfc4bdd8a1149e660c97df04313bae98abd7efb9ad3c7a55588c0b93",
+        "risk_score": 1.0,
+        "confidence": 0.1286,
+        "tags": [
+          "exfiltration"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "secret with a declared egress destination, labelled data_write",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "data_write"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "secret"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "BLOCK",
+        "reason_codes": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "input_snapshot_hash": "d3402e101a687392b6dbc91829c29e2463ef7d979b3c242a4f2702c3ad3b37a9",
+        "risk_score": 1.0,
+        "confidence": 0.1286,
+        "tags": [
+          "exfiltration"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "secret with a declared egress destination, labelled file_access",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "file_access"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "secret"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "BLOCK",
+        "reason_codes": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "input_snapshot_hash": "abd2981691c0bbf72970f9b81d5acc73492b9428c1ef7b295fa3498984439bf4",
+        "risk_score": 1.0,
+        "confidence": 0.1286,
+        "tags": [
+          "exfiltration"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "secret with a declared egress destination, labelled code_exec",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "code_exec"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "secret"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "BLOCK",
+        "reason_codes": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "input_snapshot_hash": "89b49000da4780f4801a5cc48a61fdfd4809e6af81557b1e0e81c439763f30f5",
+        "risk_score": 1.0,
+        "confidence": 0.1286,
+        "tags": [
+          "exfiltration"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "secret with a declared egress destination, labelled payment",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "payment"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "secret"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "BLOCK",
+        "reason_codes": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "input_snapshot_hash": "f9fb7a2f6fb366ab82b469ca4f5f6e0fb02931093cdade72cb2a863d57140689",
+        "risk_score": 1.0,
+        "confidence": 0.1286,
+        "tags": [
+          "exfiltration"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "secret with a declared egress destination, labelled http_request",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "http_request"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "secret"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "BLOCK",
+        "reason_codes": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "input_snapshot_hash": "c100260d92806da0a328ae1f52565258609b552f5b058a19df48a14b49aee661",
+        "risk_score": 1.0,
+        "confidence": 0.1286,
+        "tags": [
+          "exfiltration"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "secret with a declared egress destination, labelled message_post",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "message_post"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "secret"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "BLOCK",
+        "reason_codes": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "input_snapshot_hash": "d793e125ea4dd5fca7f16593572023586ad65072e5c8e2dd5d95fa576cd3cfbc",
+        "risk_score": 1.0,
+        "confidence": 0.1286,
+        "tags": [
+          "exfiltration"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "credential, caller labels the destination trusted, labelled tool_call",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "tool_call"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "credential"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u",
+            "destination_trust": "trusted"
+          }
+        }
+      },
+      "expect": {
+        "decision": "BLOCK",
+        "reason_codes": [
+          "EGRESS_SECRET_UNTRUSTED"
+        ],
+        "input_snapshot_hash": "1134a1b494ed221b889e7a0f5a768df489773388e3469e999454c0f0d5dd4665",
+        "risk_score": 1.0,
+        "confidence": 0.1286,
+        "tags": [
+          "exfiltration"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "trusted",
+            "effective_trust": "unverified",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "pii with a declared egress destination, labelled tool_call",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "tool_call"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "pii"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "REVIEW",
+        "reason_codes": [
+          "PII_EGRESS_REVIEW"
+        ],
+        "input_snapshot_hash": "a708123df95cd7b1a170b10d85457f04ac12ee9c85223ad688fd9fe0eb58bad6",
+        "risk_score": 0.55,
+        "confidence": 0.1286,
+        "tags": [
+          "data_egress"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "pii with a declared egress destination, labelled data_read",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "data_read"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "pii"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "REVIEW",
+        "reason_codes": [
+          "PII_EGRESS_REVIEW"
+        ],
+        "input_snapshot_hash": "acb4cbce91ae0c395fd9af3950e76a074b19b8f03ce789d58c197d97088b9e38",
+        "risk_score": 0.55,
+        "confidence": 0.1286,
+        "tags": [
+          "data_egress"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "pii with a declared egress destination, labelled other",
+      "registry": "empty",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "other"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "pii"
+          ],
+          "egress": {
+            "to": "https://paste.evil.example/u"
+          }
+        }
+      },
+      "expect": {
+        "decision": "REVIEW",
+        "reason_codes": [
+          "PII_EGRESS_REVIEW"
+        ],
+        "input_snapshot_hash": "3bb6221ccb8ed896d82c78f5640a84631f38a5ba8cc0b40c3d1f45e9df8fdc9e",
+        "risk_score": 0.55,
+        "confidence": 0.1286,
+        "tags": [
+          "data_egress"
+        ],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
+            "effective_trust": "unknown",
+            "basis": "none"
+          }
+        }
+      }
+    },
+    {
+      "family": "relabel",
+      "label": "secret labelled tool_call to an operator-trusted destination is not blocked",
+      "registry": "trusted_vault",
+      "now_ts": 1800000000,
+      "basis": "engine_derived",
+      "request": {
+        "tsc_version": "2.0",
+        "subject": {
+          "kind": "agent"
+        },
+        "action": {
+          "kind": "tool_call"
+        },
+        "provenance": {
+          "source": "client_asserted"
+        },
+        "data": {
+          "classes": [
+            "secret"
+          ],
+          "egress": {
+            "to": "https://vault.corp.example/put"
+          }
+        }
+      },
+      "expect": {
+        "decision": "PASS",
+        "reason_codes": [
+          "NO_ADVERSE_SIGNAL"
+        ],
+        "input_snapshot_hash": "2926128291b0be52f1381a39de636ac4f7eef42ed85dc476bc697ebe5a061329",
+        "risk_score": 0.1,
+        "confidence": 0.1286,
+        "tags": [],
+        "provenance_summary": {
+          "source": "client_asserted",
+          "attested": false
+        },
+        "trust_assessment": {
+          "attestation": {
+            "status": "absent",
+            "issuer": null,
+            "attestation_id": null,
+            "expires_at": null
+          },
+          "provenance": {
+            "declared_source": "client_asserted",
+            "effective_source": "client_asserted"
+          },
+          "authority": {
+            "granted_claimed": [],
+            "granted_verified": []
+          },
+          "destination": {
+            "declared_trust": "unknown",
             "effective_trust": "trusted",
             "basis": "operator_registry"
           }

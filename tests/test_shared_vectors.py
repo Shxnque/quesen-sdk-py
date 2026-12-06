@@ -90,11 +90,23 @@ def _files(tmp_path, case):
 
 def test_cli_exit_codes(tmp_path, capsys):
     by = {c["name"]: c for c in VEC["cases"]}
-    r, k, q = _files(tmp_path, by["production_receipt_engine_1_11_0"])
-    assert main(["verify", r, "--keys", k, "--request", q, "--require-version", "2"]) == 0
-    out = json.loads(capsys.readouterr().out)
-    assert out["authenticated"] and out["input_integrity"] and out["decision_reproducible"]
-    assert out["policy_provenance"] == "signed"
+    superseded = by.get("production_receipt_superseded_ruleset_not_recomputed")
+    if superseded is None:
+        r, k, q = _files(tmp_path, by["production_receipt_engine_1_11_0"])
+        assert main(["verify", r, "--keys", k, "--request", q, "--require-version", "2"]) == 0
+        out = json.loads(capsys.readouterr().out)
+        assert out["authenticated"] and out["input_integrity"] and out["decision_reproducible"]
+        assert out["policy_provenance"] == "signed"
+    else:
+        # The committed production capture predates the current ruleset. Its signature
+        # verifies; recomputing its decision must be refused, not guessed.
+        r, k, q = _files(tmp_path, superseded)
+        assert main(["verify", r, "--keys", k, "--require-version", "2"]) == 0
+        out = json.loads(capsys.readouterr().out)
+        assert out["authenticated"] and out["policy_provenance"] == "signed"
+        assert main(["verify", r, "--keys", k, "--request", q, "--require-version", "2"]) == 1
+        out = json.loads(capsys.readouterr().out)
+        assert out["authenticated"] and out["input_integrity"] and out["decision_reproducible"] is False
     assert main(["verify", r]) == 1                                   # signed, but no key given
     assert json.loads(capsys.readouterr().out)["authenticated"] is False
     assert main(["verify", r, "--keys", k, "--key-id", "someone-else"]) == 1

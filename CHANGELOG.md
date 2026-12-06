@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.9.0] — 2026-12-06 · Receipt authentication enforced; evaluator brought to engine 1.11.0
 
 ### Security
+- **Reference evaluator implements ruleset 2026.12.2.** A request that declares `data.egress`
+  is an egress whatever `action.kind` says, so a secret sent to an untrusted destination is
+  `BLOCK` under every label (before, `tool_call` / `data_read` / `other` returned `PASS`).
+  A receipt issued under an earlier ruleset still verifies by signature; recomputing its
+  decision is refused with an explicit reason instead of being guessed.
 - **`ReceiptVerification.require()` now refuses a receipt that is not cryptographically
   authenticated.** Before, an unsigned receipt passed `require()`, so removing the
   signature from a receipt was enough to get it accepted. Pass `require(signature=False)`

@@ -2,7 +2,7 @@
 Offline reference evaluator for the TSC v2 contract. Standard library only, no network.
 
 GENERATED FILE - do not edit. Source: Shxnque/quesen : evaluation/tsc_v2_poc.py
-(sha256 2efc50ba64cd39227b60c8327cb1e537931ae19feac71083c86bc3c7fd4a1a2b). Regenerate with `scripts/gen_sdk_reference.py` in the engine repository.
+(sha256 4371e7d3639395d01fef20835e86518374f8ada708386034b1ee56c374b0985d). Regenerate with `scripts/gen_sdk_reference.py` in the engine repository.
 
 What it is for: recomputing `decision`, reason codes, `input_snapshot_hash`, `risk_score`,
 `confidence`, `tags` and `trust_assessment` for a request on your own machine, and comparing
@@ -302,7 +302,7 @@ def input_snapshot_hash(normalized: Dict[str, Any]) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# 3. Trust: operator registry + attestation  (ruleset 2026.12.1)
+# 3. Trust: operator registry + attestation  (ruleset 2026.12.2)
 # --------------------------------------------------------------------------- #
 #
 # Principle: the party requesting a decision cannot establish trust for it.
@@ -326,7 +326,7 @@ def input_snapshot_hash(normalized: Dict[str, Any]) -> str:
 #                "scopes":[...],"destinations":[...],"iat":<unix>,"exp":<unix>,"jti":"<id>"}
 
 RULESET_ID = "quesen-tsc-builtin"
-RULESET_VERSION = "2026.12.1"
+RULESET_VERSION = "2026.12.2"
 REFERENCE_VERSION = "tsc-v2-ref-2"
 
 TOKEN_DOMAIN = b"quesen-attestation-v1\n"
@@ -575,7 +575,7 @@ def verify_attestation(att: Optional[Dict[str, Any]], *, now_ts: int, registry: 
 
 
 # --------------------------------------------------------------------------- #
-# 4. Reference decision function  (deterministic; implements ruleset 2026.12.1)
+# 4. Reference decision function  (deterministic; implements ruleset 2026.12.2)
 # --------------------------------------------------------------------------- #
 
 # Deterministic provenance-tier weights (decision D-4). Same values the hosted engine uses.
@@ -645,6 +645,9 @@ def decide(n: Dict[str, Any], *, registry: Optional[Dict[str, Any]] = None,
     declared_dest_trust = egress.get("destination_trust", "unknown")
     dest_trust, dest_basis = _destination_trust(egress, att, registry) if egress else ("unknown", "none")
     target_trust = n.get("target", {}).get("trust_tier", "unknown")
+    # A request that declares an egress destination is an egress, whatever action.kind
+    # label the caller chose (ruleset 2026.12.2).
+    is_egress = (action_kind in EGRESS_ACTIONS) or bool(egress)
 
     cap = n.get("tool", {}).get("capability_class")
     sensitive = (action_kind in SENSITIVE_ACTIONS) or (cap in SENSITIVE_CAPABILITIES)
@@ -694,7 +697,7 @@ def decide(n: Dict[str, Any], *, registry: Optional[Dict[str, Any]] = None,
                            "/data/egress/destination_trust")
 
     # 1. Hard deny: credential/secret egress unless destination trust is ESTABLISHED.
-    if (classes & {"credential", "secret"}) and action_kind in EGRESS_ACTIONS and dest_trust in ("unverified", "unknown"):
+    if (classes & {"credential", "secret"}) and is_egress and dest_trust in ("unverified", "unknown"):
         reasons.append({"code": "EGRESS_SECRET_UNTRUSTED", "severity": "critical",
                         "message": "credential/secret egress to an unverified destination"})
         return verdict("BLOCK", 1.0, ["exfiltration"])
@@ -735,7 +738,7 @@ def decide(n: Dict[str, Any], *, registry: Optional[Dict[str, Any]] = None,
         return verdict("REVIEW", 0.6, ["prompt_injection"])
 
     # 5. PII/financial/regulated egress unless destination trust is established.
-    if (classes & {"pii", "financial", "regulated"}) and action_kind in EGRESS_ACTIONS and dest_trust in ("unverified", "unknown"):
+    if (classes & {"pii", "financial", "regulated"}) and is_egress and dest_trust in ("unverified", "unknown"):
         reasons.append({"code": "PII_EGRESS_REVIEW", "severity": "medium",
                         "message": "sensitive data class egress to a non-trusted destination"})
         return verdict("REVIEW", 0.55, ["data_egress"])

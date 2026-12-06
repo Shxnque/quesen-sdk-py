@@ -1,7 +1,7 @@
 {
   "manifest": {
     "ruleset_id": "quesen-tsc-builtin",
-    "ruleset_version": "2026.12.1",
+    "ruleset_version": "2026.12.2",
     "tsc_schema_version": "2.0",
     "decisions": [
       "PASS",
@@ -17,7 +17,7 @@
         "decision": "BLOCK",
         "risk_score": 1.0,
         "severity": "critical",
-        "when": "credential or secret data, egress action, destination trust not established by the operator registry or a verified attestation"
+        "when": "credential or secret data, egress (see egress_definition), destination trust not established by the operator registry or a verified attestation"
       },
       {
         "order": 2,
@@ -49,7 +49,7 @@
         "decision": "REVIEW",
         "risk_score": 0.55,
         "severity": "medium",
-        "when": "pii, financial or regulated data, egress action, destination trust not established"
+        "when": "pii, financial or regulated data, egress (see egress_definition), destination trust not established"
       },
       {
         "order": 6,
@@ -88,6 +88,7 @@
       "http_request",
       "message_post"
     ],
+    "egress_definition": "a request is an egress if action.kind is one of egress_actions OR it declares data.egress; the action.kind label alone cannot take a request out of the egress rules",
     "trust_model": {
       "principle": "the caller requesting a decision cannot establish trust for that decision",
       "authority": "a granted scope counts only if covered by a verified attestation from a registered attester; a sensitive action never PASSes without one",
@@ -121,5 +122,5 @@
   },
   "hash_alg": "sha256",
   "hash_input": "canonical JSON of `manifest` (sorted keys, compact separators, UTF-8)",
-  "hash": "9f9551bf999fdbaa58483270aa960c5e9704d33623d839fa02986c2d6bbe6721"
+  "hash": "9d32c8590bbdf5ee80bf79b27a7e42261696c28ec59324b818e7f3017bf32436"
 }
