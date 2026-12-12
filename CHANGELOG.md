@@ -4,6 +4,20 @@ All notable changes to `quesen-sdk` (Python) will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] · Execution grants
+
+### Added
+- `quesen_sdk.grants`: `request_grant`, `consume_grant` (and `_async` variants), the executor
+  guards `run_with_grant` and `grant_required`, `audience_for`, offline
+  `verify_grant_signature` against `GET /tsc/grants/keys`, and typed errors `GrantRefused`,
+  `GrantNotConsumed`, `GrantError` carrying the engine's refusal code. Every failure,
+  including a timeout or network error, raises: the guarded function never runs without a
+  confirmed consumption.
+- Shared test vector `data/execution_grant.json` (TEST key), also run by the JavaScript SDK.
+
+### Fixed
+- A 5xx response now keeps its JSON body on the raised `QuesenServerError`.
+
 ## [0.9.0] — 2026-12-06 · Receipt authentication enforced; evaluator brought to engine 1.11.0
 
 ### Security

@@ -80,6 +80,13 @@ def _resolve_api_key(api_key: Optional[str]) -> Optional[str]:
     return api_key if api_key is not None else os.environ.get("QUESEN_API_KEY")
 
 
+def _safe_json(response: httpx.Response) -> Any:
+    try:
+        return response.json()
+    except Exception:
+        return None
+
+
 def _raise_for_status(response: httpx.Response) -> None:
     code = response.status_code
     if 200 <= code < 300:
@@ -172,7 +179,7 @@ class QuesenClient:
                 # retryable server error
                 last_exc = QuesenServerError(
                     f"server error {resp.status_code} on {method} {path}",
-                    status_code=resp.status_code,
+                    status_code=resp.status_code, payload=_safe_json(resp),
                 )
             if attempt < self.retries:
                 time.sleep(self.retry_backoff * (2 ** attempt))
@@ -355,7 +362,7 @@ class AsyncQuesenClient:
                     return resp.json()
                 last_exc = QuesenServerError(
                     f"server error {resp.status_code} on {method} {path}",
-                    status_code=resp.status_code,
+                    status_code=resp.status_code, payload=_safe_json(resp),
                 )
             if attempt < self.retries:
                 await asyncio.sleep(self.retry_backoff * (2 ** attempt))

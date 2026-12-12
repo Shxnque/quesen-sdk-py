@@ -367,3 +367,29 @@ This SDK preserves Quesen doctrine end-to-end:
 ## License
 
 MIT.
+
+## Execution grants (enforcement)
+
+A decision is advice. Where an action must not run without approval, the executor demands a
+grant: a signed, single-use permission for one exact action, issued only on `PASS`.
+
+```python
+from quesen_sdk import QuesenClient, audience_for, request_grant, run_with_grant, GrantRefused
+
+# Agent
+agent = QuesenClient(base_url="https://api.senueren.co.za", api_key=AGENT_KEY)
+try:
+    grant = request_grant(agent, tsc_context, action, EXECUTOR_AUDIENCE)["grant"]
+except GrantRefused as refused:          # REVIEW / BLOCK / SKIP: no grant
+    raise
+
+# Executor (EXECUTOR_AUDIENCE == audience_for(EXECUTOR_KEY))
+executor = QuesenClient(base_url="https://api.senueren.co.za", api_key=EXECUTOR_KEY)
+run_with_grant(executor, grant, action, do_the_action)   # consumes first; raises on any failure
+```
+
+`run_with_grant` and the `grant_required` decorator never call the function unless the engine
+confirmed the consumption. A timeout or network error raises `GrantNotConsumed`. An offline
+`verify_grant_signature` shows who issued a grant, not that it is unused: always consume.
+The hosted engine supports grants; these helpers are in the repository and not yet in a
+published release.

@@ -55,6 +55,19 @@ from .receipt import (
     verify_receipt,
 )
 from .replay import replay
+from .grants import (
+    GrantError,
+    GrantNotConsumed,
+    GrantRefused,
+    audience_for,
+    consume_grant,
+    consume_grant_async,
+    grant_required,
+    request_grant,
+    request_grant_async,
+    run_with_grant,
+    verify_grant_signature,
+)
 from .execution import (
     BindingVerification,
     action_hash,
@@ -98,6 +111,9 @@ __all__ = [
     "canonical_action_bytes",
     "action_hash",
     "verify_execution_binding",
+    "GrantError", "GrantNotConsumed", "GrantRefused", "audience_for", "consume_grant",
+    "consume_grant_async", "grant_required", "request_grant", "request_grant_async",
+    "run_with_grant", "verify_grant_signature",
     "BindingVerification",
     "AdmissibilityResult",
     "GRANT_FIELDS",
