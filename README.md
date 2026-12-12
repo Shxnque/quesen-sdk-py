@@ -288,8 +288,8 @@ async def main() -> None:
     async with AsyncQuesenClient(base_url="https://api.senueren.co.za") as q:
         await q.create_sandbox_key()   # free key (or pass api_key="sk_live_..." above)
         decision = await q.validate(domain_age_days=200, engagement_ratio=0.3)
-        if decision.decision == "SKIP":
-            return  # don't act
+        if decision.decision != "PROCEED":
+            return  # act only on PROCEED: REVIEW and SKIP both stop here
         # ... execute the action ...
         await q.report(request_id=decision.request_id, outcome="OK", realized_pnl=0.42)
 
