@@ -230,3 +230,42 @@ def test_shared_vector_rejects_tampering_and_a_key_of_another_use():
     assert verify_grant_signature(VECTOR["tampered_signature"], VECTOR["key_set"]) is False
     assert verify_grant_signature(VECTOR["grant"], VECTOR["wrong_use_key_set"]) is False
     assert verify_grant_signature(VECTOR["consumption_envelope"], VECTOR["key_set"]) is False
+
+
+# ------------------------------------------------------------------ sandbox self-attested grants
+
+def _labelled(assurance=None):
+    import base64 as _b, json as _j
+    p = {"grant_type": "execution-grant"}
+    if assurance:
+        p["assurance"] = assurance
+    return dict(GRANT, payload_b64=_b.urlsafe_b64encode(_j.dumps(p).encode()).rstrip(b"=").decode())
+
+
+class _Recorder:
+    def __init__(self):
+        self.calls = 0
+
+    def _request(self, *a, **k):
+        self.calls += 1
+        return {"consumed": True}
+
+
+def test_a_sandbox_self_attested_grant_is_refused_before_any_network_call():
+    from quesen_sdk.grants import GrantNotConsumed, consume_grant, run_with_grant
+    client, ran = _Recorder(), []
+    with pytest.raises(GrantNotConsumed) as e:
+        run_with_grant(client, _labelled("sandbox_self_attested"), {"a": 1}, lambda: ran.append(1))
+    assert e.value.code == "assurance_insufficient" and client.calls == 0 and ran == []
+    with pytest.raises(GrantNotConsumed):
+        consume_grant(client, dict(GRANT, payload_b64="!!"), {"a": 1})
+    assert client.calls == 0
+
+
+def test_an_evaluation_executor_can_opt_in_and_unlabelled_grants_are_unaffected():
+    from quesen_sdk.grants import consume_grant
+    client = _Recorder()
+    assert consume_grant(client, _labelled("sandbox_self_attested"), {"a": 1},
+                         allow_sandbox_self_attested=True)["consumed"] is True
+    assert consume_grant(client, _labelled(), {"a": 1})["consumed"] is True
+    assert client.calls == 2

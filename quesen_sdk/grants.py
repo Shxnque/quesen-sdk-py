@@ -29,8 +29,9 @@ ISSUE_CODES = frozenset({
 CONSUME_CODES = frozenset({
     "grant_already_consumed", "grant_expired", "grant_not_yet_valid", "grant_revoked",
     "grant_unknown", "audience_mismatch", "action_mismatch", "grant_signature_invalid",
-    "grant_malformed",
+    "grant_malformed", "assurance_insufficient",
 })
+SANDBOX_ASSURANCE = "sandbox_self_attested"
 
 
 class GrantError(QuesenError):
@@ -121,6 +122,26 @@ def _consume_error(exc: Exception) -> GrantNotConsumed:
                             status_code=getattr(exc, "status_code", None), payload=payload)
 
 
+def _check_assurance(grant: Mapping[str, Any], allow_sandbox_self_attested: bool) -> None:
+    """Refuse, before any network call, a grant that rests on sandbox self-attestation.
+
+    Such a grant is evaluation evidence, not independent authority. The label is inside the
+    signed payload, so removing it invalidates the signature at consume. An executor that is
+    itself an evaluation fixture passes `allow_sandbox_self_attested=True`.
+    """
+    if allow_sandbox_self_attested:
+        return
+    try:
+        assurance = grant_payload(grant).get("assurance")
+    except Exception as exc:  # noqa: BLE001 - an unreadable grant is not permission
+        raise GrantNotConsumed("grant payload is not readable", code="grant_malformed") from exc
+    if assurance == SANDBOX_ASSURANCE:
+        raise GrantNotConsumed(
+            "grant rests on sandbox self-attestation; refused (pass "
+            "allow_sandbox_self_attested=True only in an evaluation executor)",
+            code="assurance_insufficient")
+
+
 def request_grant(client: Any, context: Any, action: Mapping[str, Any], audience: str,
                   *, ttl_seconds: Optional[int] = None) -> Dict[str, Any]:
     """Agent side. Returns the issue response (`grant`, `grant_id`, `expires_at`, ...).
@@ -138,11 +159,14 @@ def request_grant(client: Any, context: Any, action: Mapping[str, Any], audience
     return _checked_issue(data)
 
 
-def consume_grant(client: Any, grant: Mapping[str, Any], action: Mapping[str, Any]) -> Dict[str, Any]:
+def consume_grant(client: Any, grant: Mapping[str, Any], action: Mapping[str, Any],
+                  *, allow_sandbox_self_attested: bool = False) -> Dict[str, Any]:
     """Executor side. Returns the consumption receipt, or raises :class:`GrantNotConsumed`.
 
     Any failure, including a timeout or a network error, raises: fail closed.
+    A grant labelled `sandbox_self_attested` is refused unless explicitly allowed.
     """
+    _check_assurance(grant, allow_sandbox_self_attested)
     try:
         data = client._request("POST", "/tsc/grants/consume",
                                json_body={"grant": dict(grant), "action": dict(action)})
@@ -164,7 +188,9 @@ async def request_grant_async(client: Any, context: Any, action: Mapping[str, An
 
 
 async def consume_grant_async(client: Any, grant: Mapping[str, Any],
-                              action: Mapping[str, Any]) -> Dict[str, Any]:
+                              action: Mapping[str, Any],
+                              *, allow_sandbox_self_attested: bool = False) -> Dict[str, Any]:
+    _check_assurance(grant, allow_sandbox_self_attested)
     try:
         data = await client._request("POST", "/tsc/grants/consume",
                                      json_body={"grant": dict(grant), "action": dict(action)})
@@ -174,13 +200,15 @@ async def consume_grant_async(client: Any, grant: Mapping[str, Any],
 
 
 def run_with_grant(client: Any, grant: Mapping[str, Any], action: Mapping[str, Any],
-                   fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+                   fn: Callable[..., Any], *args: Any,
+                   allow_sandbox_self_attested: bool = False, **kwargs: Any) -> Any:
     """Consume the grant, then run `fn`. `fn` is never called unless consumption succeeded."""
-    consume_grant(client, grant, action)
+    consume_grant(client, grant, action, allow_sandbox_self_attested=allow_sandbox_self_attested)
     return fn(*args, **kwargs)
 
 
-def grant_required(client: Any, action_of: Callable[..., Mapping[str, Any]]) -> Callable:
+def grant_required(client: Any, action_of: Callable[..., Mapping[str, Any]],
+                   *, allow_sandbox_self_attested: bool = False) -> Callable:
     """Decorator for an executor function. The wrapped function takes a keyword-only
     `grant=`; `action_of(*args, **kwargs)` builds the action from the call's own arguments,
     so the grant is checked against what is actually about to run.
@@ -197,7 +225,8 @@ def grant_required(client: Any, action_of: Callable[..., Mapping[str, Any]]) -> 
         def wrapper(*args: Any, grant: Optional[Mapping[str, Any]] = None, **kwargs: Any) -> Any:
             if not grant:
                 raise GrantNotConsumed("no grant supplied", code="grant_missing")
-            consume_grant(client, grant, action_of(*args, **kwargs))
+            consume_grant(client, grant, action_of(*args, **kwargs),
+                          allow_sandbox_self_attested=allow_sandbox_self_attested)
             return fn(*args, **kwargs)
         return wrapper
     return decorate

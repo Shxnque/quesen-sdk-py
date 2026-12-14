@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] · Execution grants
 
+### Changed (2026-12-14)
+- **Sandbox self-attested grants are refused by default.** `consume_grant`, `run_with_grant`
+  and `grant_required` raise `GrantNotConsumed(code="assurance_insufficient")` before any
+  network call when the grant's signed payload carries `assurance: "sandbox_self_attested"`.
+  An evaluation executor opts in with `allow_sandbox_self_attested=True`.
+
 ### Added
 - `quesen_sdk.grants`: `request_grant`, `consume_grant` (and `_async` variants), the executor
   guards `run_with_grant` and `grant_required`, `audience_for`, offline
