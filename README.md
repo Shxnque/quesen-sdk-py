@@ -17,6 +17,25 @@ Python 3.9+, single runtime dependency (`httpx`).
 
 ---
 
+## Verifying the package
+
+Releases are built by [`.github/workflows/release.yml`](.github/workflows/release.yml) on GitHub
+Actions. The workflow records Sigstore-signed build provenance for the wheel and the sdist, and
+publishes through PyPI Trusted Publishing, so no upload token exists to steal. Provenance binds
+each file's SHA-256 to this repository, the workflow file and the commit it was built from.
+
+Check a file you downloaded (needs the [GitHub CLI](https://cli.github.com)):
+
+```bash
+pip download quesen-sdk --no-deps -d ./dl
+gh attestation verify ./dl/quesen_sdk-*.whl --repo Shxnque/quesen-sdk-py
+```
+
+A file with no attestation fails that command. Version 0.8.0 and earlier were uploaded by hand
+and carry none; the release notes of each later version say whether it was built by the workflow.
+
+---
+
 ## 30-second agent firewall (copy-paste, no signup)
 
 The fastest path from install to a real deterministic decision. `QuesenFirewall.sandbox()`
